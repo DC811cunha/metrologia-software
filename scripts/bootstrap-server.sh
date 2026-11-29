@@ -62,6 +62,8 @@ DB_PASSWORD=$(gen)
 REDIS_PASSWORD=$(gen)
 JWT_SECRET=$(gen)
 JWT_REFRESH_SECRET=$(gen)
+# Senha do usuário `admin` do Grafana (https://${SITE}/grafana/); pode ser trocada depois pela própria tela do Grafana.
+GRAFANA_ADMIN_PASSWORD=$(gen)
 
 GITHUB_TOKEN=${GITHUB_TOKEN_IN}
 RESEND_API_KEY=${RESEND_KEY_IN}

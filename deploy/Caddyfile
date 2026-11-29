@@ -25,6 +25,13 @@
 		reverse_proxy backend:3001
 	}
 
+	# Grafana (painéis do Prometheus, ADR-017): sob /grafana, com login obrigatório. O Prometheus e o /metrics da API não são
+	# publicados: só o Grafana os alcança, pela rede interna.
+	@grafana path /grafana /grafana/*
+	handle @grafana {
+		reverse_proxy grafana:3000
+	}
+
 	handle {
 		root * /srv
 

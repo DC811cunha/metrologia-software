@@ -82,3 +82,14 @@ updates:
     directory: /src/backend
     schedule:
       interval: weekly
+
+  # Imagens do Prometheus e do Grafana (docker-compose.prod.yml, ADR-017). Só estas duas: as imagens do Postgres, do
+  # Redis e do Caddy NÃO são atualizadas automaticamente (uma versão principal nova de banco exige migração planejada).
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    allow:
+      - dependency-name: prom/prometheus
+      - dependency-name: grafana/grafana

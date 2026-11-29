@@ -8,6 +8,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api import analyses, auth, reports, repositories
 from app.core.config import settings
+from app.core.metrics import setup_metrics
 from app.core.rate_limit import get_rate_limiter, rule_for
 
 app = FastAPI(title="SoftMeter API", version="0.1.0")
@@ -138,6 +139,9 @@ app.include_router(auth.router)
 app.include_router(repositories.router)
 app.include_router(analyses.router)
 app.include_router(reports.router)
+
+# Métricas para o Prometheus (GET /metrics): não é roteado pelo Caddy, só a rede interna do Compose o alcança (ADR-017).
+setup_metrics(app)
 
 
 @app.get("/health")
