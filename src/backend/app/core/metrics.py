@@ -16,6 +16,7 @@ import logging
 from collections.abc import Callable, Iterable
 
 import redis
+from fastapi import FastAPI
 from prometheus_client import REGISTRY
 from prometheus_client.core import GaugeMetricFamily, Metric
 from prometheus_client.registry import Collector
@@ -101,7 +102,7 @@ class BusinessMetricsCollector(Collector):
         yield gauge
 
 
-def setup_metrics(app) -> None:  # noqa: ANN001 - FastAPI
+def setup_metrics(app: FastAPI) -> None:
     """Instrumenta a API e expõe `/metrics` (fora do esquema OpenAPI). Chamar uma única vez, na criação do app."""
     try:
         REGISTRY.register(BusinessMetricsCollector())
