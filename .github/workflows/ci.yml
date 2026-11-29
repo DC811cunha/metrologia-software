@@ -79,7 +79,7 @@ jobs:
 
       - name: Instalar dependências
         working-directory: src/frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       - name: Lint (ESLint)
         working-directory: src/frontend
@@ -87,7 +87,7 @@ jobs:
 
       - name: Type-check
         working-directory: src/frontend
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
       - name: Testes com cobertura
         working-directory: src/frontend

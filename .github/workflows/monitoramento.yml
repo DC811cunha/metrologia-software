@@ -1,0 +1,44 @@
+name: Monitoramento — SoftMeter (produção)
+
+# Monitoramento EXTERNO da produção: de tempos em tempos, de fora da AWS, confere se o site responde, se a API está de pé
+# e se o certificado HTTPS ainda tem prazo. Se algo falhar, a execução fica vermelha e o GitHub avisa o dono por e-mail
+# (e a falha aparece na aba Actions). Complementa o alarme do CloudWatch (que olha a máquina por dentro): docs/observabilidade.md.
+# Não usa segredo nenhum: só consulta endereços públicos.
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  SITE: https://softmeter.com.br
+  # Dias mínimos de validade do certificado (o Caddy renova sozinho aos 30 dias do vencimento).
+  CERT_MIN_DAYS: '14'
+
+jobs:
+  producao:
+    name: Disponibilidade, API e certificado
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site (frontend) responde
+        run: curl --fail --silent --show-error --max-time 20 --retry 2 --retry-delay 10 --output /dev/null "$SITE/"
+
+      - name: API saudável (/health)
+        run: |
+          resposta=$(curl --fail --silent --show-error --max-time 20 --retry 2 --retry-delay 10 "$SITE/health")
+          echo "Resposta: $resposta"
+          echo "$resposta" | grep -q '"status":"ok"' || { echo "::error::/health não retornou status ok"; exit 1; }
+
+      - name: Certificado HTTPS com prazo
+        run: |
+          host=${SITE#https://}
+          fim=$(echo | openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2)
+          dias=$(( ( $(date -d "$fim" +%s) - $(date +%s) ) / 86400 ))
+          echo "Certificado vence em $fim ($dias dias)."
+          if [ "$dias" -lt "$CERT_MIN_DAYS" ]; then
+            echo "::error::O certificado vence em menos de $CERT_MIN_DAYS dias."
+            exit 1
+          fi
