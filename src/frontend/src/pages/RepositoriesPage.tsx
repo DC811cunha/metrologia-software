@@ -154,7 +154,7 @@ function RepositoriesPage() {
     if (hasContents(repository)) {
       setPendingDelete(repository);
     } else {
-      handleDelete(repository.id);
+      void handleDelete(repository.id);
     }
   }
 

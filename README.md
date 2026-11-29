@@ -2,6 +2,8 @@
 
 > **Metrologia de Software** — Plataforma de Inspeção e Conformidade de Qualidade de Software
 
+🌐 **Em produção:** <https://softmeter.com.br> · 📡 [Observabilidade](docs/observabilidade.md) · ⚖️ [Conformidade](docs/conformidade.md)
+
 [![CI](https://github.com/DC811cunha/metrologia-software/actions/workflows/ci.yml/badge.svg)](https://github.com/DC811cunha/metrologia-software/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -64,6 +66,8 @@ metrologia-software/
 │   ├── adr/                        # Decisões de arquitetura (ADR-001 a ADR-016)
 │   ├── architecture/               # Diagramas C4 e fluxos de dados
 │   ├── deploy/                     # Roteiro de deploy público na AWS
+│   ├── observabilidade.md          # Monitoramento, alarmes, logs e como responder a alertas
+│   ├── conformidade.md             # LGPD, acessibilidade (WCAG), licenças e OWASP
 │   ├── archive/                    # Backend Node/Express original (descontinuado, ADR-003)
 │   └── outros/                     # Relatório do PAC (docx/pdf)
 ├── .github/
@@ -252,6 +256,8 @@ Resumo do que a API faz para ser exposta publicamente (detalhes nos ADRs):
 - 🏛️ [Decisões de Arquitetura (ADR)](docs/adr/)
 - 🖼️ [Diagramas C4](docs/architecture/C4-diagramas.md)
 - ☁️ [Roteiro de deploy público na AWS](docs/deploy/roteiro-deploy-aws.md)
+- 📡 [Observabilidade e monitoramento](docs/observabilidade.md)
+- ⚖️ [Conformidade: LGPD, acessibilidade, licenças e segurança](docs/conformidade.md)
 - 🧭 [Especificação, plano e contratos da API](specs/001-softmeter-plataforma-mvp/) — os contratos em
   [`contracts/`](specs/001-softmeter-plataforma-mvp/contracts/) descrevem o comportamento real da API
   (a documentação interativa fica em <http://localhost:3001/docs>)
