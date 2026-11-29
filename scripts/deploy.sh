@@ -17,6 +17,13 @@ fi
 
 compose() { docker compose -f docker-compose.prod.yml "$@"; }
 
+# Servidores criados antes do Grafana (ADR-017) não têm a senha dele no .env: ela é gerada aqui, fica só neste arquivo
+# (permissão do .env mantida) e NUNCA é exibida (o log do deploy aparece no GitHub Actions). Para ler: `grep ^GRAFANA_ADMIN .env`.
+if ! grep -qE '^GRAFANA_ADMIN_PASSWORD=.+' .env; then
+  echo "==> Gerando a senha de administrador do Grafana (guardada só no .env; não é exibida)"
+  printf '\n%s\n' "GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 24)" >> .env
+fi
+
 echo "==> Atualizando o código"
 git pull --ff-only
 
@@ -28,6 +35,10 @@ compose run --rm backend alembic upgrade head
 
 echo "==> Iniciando os serviços"
 compose up -d --remove-orphans
+
+# O Caddyfile é montado como arquivo: mudar só ele não recria o container, então o Caddy é mandado reler a configuração
+# (se ela for inválida o Caddy recusa e continua com a anterior; por isso o aviso em vez de abortar o deploy).
+compose exec -T web caddy reload --config /etc/caddy/Caddyfile --force || echo "Aviso: o Caddy não recarregou a configuração; confira com 'docker compose -f docker-compose.prod.yml logs web'." >&2
 
 echo "==> Aguardando a API responder"
 site=$(grep -E '^SITE_ADDRESS=' .env | head -n1 | cut -d= -f2- | tr -d '"' | tr -d "'")

@@ -152,6 +152,10 @@ Os itens marcados abaixo foram conferidos; os demais continuam abertos.
 - **Monitoramento**: alarme do CloudWatch `softmeter-prod-status-check` (falha de verificação de status da instância, 2 períodos
   de 5 minutos) com aviso por e-mail pelo tópico SNS `softmeter-alertas` (a assinatura por e-mail precisa estar **confirmada**,
   senão o aviso não chega). Alarmes de CPU e disco não foram criados; conferir `docker compose logs` em caso de erro.
+- **Painéis (Prometheus + Grafana, ADR-017)**: https://softmeter.com.br/grafana/ (usuário `admin`). A senha é gerada pelo `scripts/deploy.sh`
+  (ou pelo `bootstrap-server.sh`) e fica só no `.env` do servidor: para lê-la, Session Manager → `sudo grep ^GRAFANA_ADMIN_PASSWORD /opt/softmeter/.env`
+  (não cole a senha em chat, issue ou PR). Dá para trocá-la no próprio Grafana (perfil → Alterar senha); depois disso o valor do `.env` deixa de valer.
+  O painel inicial é o "SoftMeter — Visão geral". O Prometheus e o `/metrics` da API não são acessíveis pela internet.
 - **Atualizar**: `scripts/deploy.sh` (o Dependabot e o `audit.yml` continuam avisando de vulnerabilidades).
 - **Renovações**: `GITHUB_TOKEN` até 01/02/2027; domínio; certificado (automático).
 - **Rollback**: manter a tag/commit anterior e refazer `deploy.sh`; as migrations são aditivas, mas confirme antes de

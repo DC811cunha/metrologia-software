@@ -135,6 +135,7 @@ jobs:
           JWT_REFRESH_SECRET: y
           CORS_ORIGINS: '["https://exemplo.com.br"]'
           FRONTEND_URL: https://exemplo.com.br
+          GRAFANA_ADMIN_PASSWORD: x
 
   # Análise estática de qualidade e segurança (SonarCloud). Reaproveita a cobertura dos jobs de testes. Só roda
   # quando o segredo SONAR_TOKEN existe (PRs do Dependabot e de forks não o recebem e não devem falhar por isso).

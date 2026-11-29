@@ -63,10 +63,10 @@ metrologia-software/
 │   └── e2e/                        # Playwright — fluxos ponta a ponta pela UI real
 ├── docs/
 │   ├── rfc/                        # RFC-001 (v2.2): proposta, requisitos, arquitetura, segurança
-│   ├── adr/                        # Decisões de arquitetura (ADR-001 a ADR-016)
+│   ├── adr/                        # Decisões de arquitetura (ADR-001 a ADR-017)
 │   ├── architecture/               # Diagramas C4 e fluxos de dados
 │   ├── deploy/                     # Roteiro de deploy público na AWS
-│   ├── observabilidade.md          # Monitoramento, alarmes, logs e como responder a alertas
+│   ├── observabilidade.md          # Monitoramento (Prometheus + Grafana, CloudWatch), logs e resposta a alertas
 │   ├── conformidade.md             # LGPD, acessibilidade (WCAG), licenças e OWASP
 │   ├── archive/                    # Backend Node/Express original (descontinuado, ADR-003)
 │   └── outros/                     # Relatório do PAC (docx/pdf)

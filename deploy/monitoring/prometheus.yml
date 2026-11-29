@@ -1,0 +1,17 @@
+# Prometheus de produção (ADR-017): coleta as métricas da API a cada 30 s. Não é publicado na internet nem no host:
+# só o Grafana, na mesma rede do Compose, o consulta (http://prometheus:9090).
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  # O próprio Prometheus (saúde da coleta, uso de memória dele).
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # A API do SoftMeter: métricas HTTP por rota + contagens de negócio + tamanho da fila (app/core/metrics.py).
+  - job_name: softmeter-backend
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:3001"]

@@ -118,7 +118,9 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # A PASTA (não só o arquivo) é montada: o `git pull` do deploy troca o arquivo por outro (novo inode), e um bind
+      # mount de arquivo único continuaria mostrando ao container a versão antiga.
+      - ./deploy:/etc/caddy:ro
       - caddy_data:/data
       - caddy_config:/config
 
@@ -139,6 +141,55 @@ services:
       <<: *backend-env
     command: ["celery", "-A", "app.core.celery_app", "worker", "--loglevel=info"]
 
+  # ── Observabilidade (ADR-017) ───────────────────────────────────────────────────────────────────────────────────
+  # Prometheus: coleta o /metrics da API a cada 30 s. SEM portas no host e fora do Caddy: só o Grafana o consulta.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: softmeter_prometheus_prod
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - backend
+    command:
+      - --config.file=/etc/prometheus-conf/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --storage.tsdb.retention.size=1GB
+    # Servidor de 2 GB: teto de memória para a observabilidade nunca competir com a aplicação.
+    mem_limit: 256m
+    volumes:
+      - ./deploy/monitoring:/etc/prometheus-conf:ro
+      - prometheus_data_prod:/prometheus
+
+  # Grafana: painéis. Sem portas no host; o Caddy o publica em https://<dominio>/grafana/ com login obrigatório
+  # (sem cadastro livre, sem acesso anônimo, cookie Secure, senha de admin gerada no servidor).
+  grafana:
+    image: grafana/grafana:12.1.0
+    container_name: softmeter_grafana_prod
+    restart: unless-stopped
+    logging: *default-logging
+    depends_on:
+      - prometheus
+    mem_limit: 256m
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?defina GRAFANA_ADMIN_PASSWORD (o scripts/deploy.sh gera uma se faltar)}
+      GF_SERVER_ROOT_URL: https://${SITE_ADDRESS:?defina SITE_ADDRESS}/grafana/
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_SNAPSHOTS_EXTERNAL_ENABLED: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/softmeter.json
+    volumes:
+      - ./deploy/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data_prod:/var/lib/grafana
+
 networks:
   default:
     # Sub-rede fixa: o uvicorn só confia no X-Forwarded-For vindo daqui (FORWARDED_ALLOW_IPS).
@@ -152,3 +203,6 @@ volumes:
   # Certificados do Caddy: se este volume se perder, o Let's Encrypt emite outros (com limite de emissões por semana).
   caddy_data:
   caddy_config:
+  # Métricas (7 dias) e dados do Grafana: se perdidos, só o histórico dos painéis some; os painéis em si vêm dos arquivos.
+  prometheus_data_prod:
+  grafana_data_prod:
