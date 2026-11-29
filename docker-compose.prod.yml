@@ -164,7 +164,7 @@ services:
   # Grafana: painéis. Sem portas no host; o Caddy o publica em https://<dominio>/grafana/ com login obrigatório
   # (sem cadastro livre, sem acesso anônimo, cookie Secure, senha de admin gerada no servidor).
   grafana:
-    image: grafana/grafana:12.1.0
+    image: grafana/grafana:13.3.2
     container_name: softmeter_grafana_prod
     restart: unless-stopped
     logging: *default-logging
