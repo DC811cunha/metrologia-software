@@ -144,7 +144,7 @@ services:
   # ── Observabilidade (ADR-017) ───────────────────────────────────────────────────────────────────────────────────
   # Prometheus: coleta o /metrics da API a cada 30 s. SEM portas no host e fora do Caddy: só o Grafana o consulta.
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.16.0
     container_name: softmeter_prometheus_prod
     restart: unless-stopped
     logging: *default-logging
