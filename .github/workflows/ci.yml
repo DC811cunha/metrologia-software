@@ -137,6 +137,14 @@ jobs:
           FRONTEND_URL: https://exemplo.com.br
           GRAFANA_ADMIN_PASSWORD: x
 
+      # O Caddyfile não passava por nenhuma checagem: um erro de sintaxe só apareceria no deploy. `caddy validate`
+      # usa a mesma imagem do estágio `prod` do frontend e carrega a configuração sem subir nem pedir certificado.
+      - name: Validar o Caddyfile de produção
+        run: >-
+          docker run --rm -e SITE_ADDRESS=exemplo.com.br
+          -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro"
+          caddy:2-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+
   # Análise estática de qualidade e segurança (SonarCloud). Reaproveita a cobertura dos jobs de testes. Só roda
   # quando o segredo SONAR_TOKEN existe (PRs do Dependabot e de forks não o recebem e não devem falhar por isso).
   sonar:
