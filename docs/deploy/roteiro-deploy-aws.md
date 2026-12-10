@@ -117,6 +117,9 @@ Os itens marcados abaixo foram conferidos; os demais continuam abertos.
 
 - [x] No painel de DNS do **Registro.br** (gratuito), registro **A** do domínio para o Elastic IP (Route 53 é opcional e
   custa ~US$ 0,5/mês).
+- [x] Registro **A** também para `www` (mesmo IP). O Caddy responde nele com um redirecionamento 301 para o domínio
+  principal (`deploy/Caddyfile`); sem este registro, quem digita `www.` não chega ao site. Crie o registro **antes** de
+  publicar a regra, para o Caddy conseguir o certificado do `www`.
 - [x] Subir o Caddy: ele obtém e renova o certificado sozinho (as portas 80/443 precisam estar abertas e o DNS
   propagado).
 

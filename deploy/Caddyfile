@@ -8,6 +8,13 @@
 # O Caddy já define X-Forwarded-For/Proto para o backend e descarta os que o cliente enviar (anti-falsificação);
 # o uvicorn só confia neles vindos da rede do compose (FORWARDED_ALLOW_IPS, ADR-007).
 
+# `www.` redireciona (301) para o domínio principal. Não serve o site nos dois endereços: o cookie de sessão é Secure +
+# SameSite=Lax de UM domínio só, então o login de um endereço não valeria no outro. Precisa de um registro DNS `www`
+# (tipo A, mesmo IP do domínio) para o Caddy conseguir o certificado do `www` pelo Let's Encrypt.
+www.{$SITE_ADDRESS} {
+	redir https://{$SITE_ADDRESS}{uri} permanent
+}
+
 {$SITE_ADDRESS} {
 	encode zstd gzip
 
